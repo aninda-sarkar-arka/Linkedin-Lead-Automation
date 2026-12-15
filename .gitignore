@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+logs/*.log
+data/profiles/*.json
+.venv/
+venv/
+.claude/
+.vscode/
+data/session.json
+data/images/
+logs/

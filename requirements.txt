@@ -1,0 +1,12 @@
+playwright==1.44.0
+playwright-stealth==1.0.6
+pydantic==2.7.1
+pydantic-settings==2.2.1
+python-dotenv==1.0.1
+loguru==0.7.2
+pytest==8.2.0
+pytest-asyncio==0.23.6
+google-genai>=2.10.0
+# playwright-stealth 1.0.6 requires pkg_resources, which setuptools>=80 no longer installs to site-packages
+setuptools<80
+
