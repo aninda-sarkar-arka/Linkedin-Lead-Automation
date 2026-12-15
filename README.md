@@ -1,6 +1,6 @@
 # LinkedIn Outreach AI Agent
 
-An autonomous, multi-agent LinkedIn outreach system that behaves like a human SDR — not a spam bot.
+An autonomous, multi-agent LinkedIn outreach system that behaves like a human SDR, not a spam bot.
 
 ## Why I Built This
 
@@ -8,7 +8,7 @@ Most LinkedIn outreach tools blast generic messages at scale. The result is nois
 
 The philosophy is relationship-first. Never pitch on the first message. Never sound like a template. Every connection request should feel like it was written by someone who actually looked at the profile.
 
-This project is my answer to that problem — a fully automated outreach pipeline that maintains quality at scale.
+This project is my answer to that problem: a fully automated outreach pipeline that maintains quality at scale.
 
 ---
 
@@ -21,45 +21,45 @@ Profile URL
     │
     ▼
 ┌─────────────────────────────────┐
-│  Phase 1 — Browser Scraper      │  Playwright navigates LinkedIn, extracts
+│  Phase 1: Browser Scraper       │  Playwright navigates LinkedIn, extracts
 │  (Playwright agent)             │  profile, experience, education, posts
 └─────────────────┬───────────────┘
                   │  RawProfile JSON
                   ▼
 ┌─────────────────────────────────┐
-│  Phase 2 — Profile Analyser     │  AI reads the raw profile and produces
+│  Phase 2: Profile Analyser      │  AI reads the raw profile and produces
 │  (LLM agent)                    │  25 structured fields about the person
 └─────────────────┬───────────────┘
                   │  AnalysedProfile JSON
                   ▼
 ┌─────────────────────────────────┐
-│  Phase 3 — Common Ground Finder │  AI compares sender + prospect profiles,
+│  Phase 3: Common Ground Finder  │  AI compares sender + prospect profiles,
 │  (LLM agent)                    │  ranks genuine points of connection
 └─────────────────┬───────────────┘
                   │  CommonGround JSON
                   ▼
 ┌─────────────────────────────────┐
-│  Phase 4 — Strategy Builder     │  AI decides WHAT to mention and HOW —
+│  Phase 4: Strategy Builder      │  AI decides what to mention and how:
 │  (LLM agent)                    │  tone, hook, CTA, what to avoid
 └─────────────────┬───────────────┘
                   │  OutreachStrategy JSON
                   ▼
 ┌─────────────────────────────────┐
-│  Phase 5 — Message Writer       │  AI writes the message following the
+│  Phase 5: Message Writer        │  AI writes the message following the
 │  (LLM agent)                    │  strategy; enforces 300-char hard limit
 └─────────────────┬───────────────┘
                   │  GeneratedMessage JSON
                   ▼
 ┌─────────────────────────────────┐
-│  Phase 6 — Quality Checker      │  Separate LLM reviewer scores the message
+│  Phase 6: Quality Checker       │  Separate LLM reviewer scores the message
 │  (LLM judge agent)              │  on 6 dimensions; triggers rewrite loop
 │                                 │  if it fails (max 3 attempts)
 └─────────────────┬───────────────┘
                   │  QualityReport JSON  (must PASS to continue)
                   ▼
 ┌─────────────────────────────────┐
-│  Phase 7 — Message Sender       │  Playwright navigates to profile, opens
-│  (Playwright agent)             │  Connect → Add a note, fills message,
+│  Phase 7: Message Sender        │  Playwright navigates to profile, opens
+│  (Playwright agent)             │  Connect -> Add a note, fills message,
 │                                 │  awaits human approval, then sends
 └─────────────────────────────────┘
 ```
@@ -81,13 +81,13 @@ Profile URL
 
 ## LLM Configuration
 
-The five AI agents (Phases 2–6) are **LLM-agnostic by design**:
+The five AI agents (Phases 2-6) are **LLM-agnostic by design**:
 
-- All prompts live in `/prompts/` as plain text templates — no provider-specific syntax
+- All prompts live in `/prompts/` as plain text templates with no provider-specific syntax
 - Each agent class accepts `api_key` and `model` as constructor parameters
 - The active model is set in `.env` via `GEMINI_MODEL` and read at runtime through `settings.py`
 
-The default configuration uses **Google Gemini** (`gemini-2.5-flash-lite`) because it has a generous free tier and no credit card required. To swap providers, update the client SDK import in each agent module and point the env vars at your chosen API — the prompts, Pydantic models, and pipeline logic stay unchanged.
+The default configuration uses **Google Gemini** (`gemini-2.5-flash-lite`) because it has a generous free tier and no credit card required. To swap providers, update the client SDK import in each agent module and point the env vars at your chosen API. The prompts, Pydantic models, and pipeline logic stay unchanged.
 
 ---
 
@@ -97,21 +97,21 @@ The Quality Checker (Phase 6) scores every message before it reaches LinkedIn:
 
 | Dimension | Minimum to pass |
 |---|---|
-| Overall score | ≥ 7 / 10 |
-| Spam score | ≥ 6 / 10 |
+| Overall score | >= 7 / 10 |
+| Spam score | >= 6 / 10 |
 | No hard sell | Must be `true` |
-| Character limit | ≤ 300 chars (Python-enforced) |
+| Character limit | <= 300 chars (Python-enforced) |
 
-If a message fails, the system rewrites it and re-reviews — up to 3 attempts. If it still fails, the pipeline halts. Nothing substandard gets sent.
+If a message fails, the system rewrites it and re-reviews up to 3 attempts. If it still fails, the pipeline halts. Nothing substandard gets sent.
 
 ---
 
 ## Outreach Philosophy
 
-- Research first, pitch never (on first contact)
+- Research first, pitch never on first contact
 - Find genuine common ground, not surface-level flattery
 - Every message personalised to the individual
-- Soft intro — "happy to connect", never "book a call"
+- Soft intro: "happy to connect", never "book a call"
 - Relationship before opportunity
 
 ---
@@ -167,7 +167,7 @@ python main.py https://www.linkedin.com/in/someone/
 python main.py https://www.linkedin.com/in/someone/ --auto-send
 ```
 
-### Scrape and analyse your own profile (Phase 0 — run once)
+### Scrape and analyse your own profile (Phase 0, run once)
 
 ```bash
 python main.py --customer
@@ -186,34 +186,34 @@ python main.py --discover --limit 10
 
 ```
 linkedin-lead/
-├── main.py                     ← Entry point — full Phase 1→7 pipeline
+├── main.py                     <- Entry point, full Phase 1-7 pipeline
 ├── requirements.txt
 ├── pytest.ini
 │
 ├── src/
 │   ├── browser/
-│   │   ├── session.py          ← Browser launch, LinkedIn login
-│   │   └── message_sender.py  ← Phase 7 — send connection request
+│   │   ├── session.py          <- Browser launch, LinkedIn login
+│   │   └── message_sender.py  <- Phase 7: send connection request
 │   ├── scraper/
-│   │   └── profile_scraper.py ← Phase 1 — extract profile data
+│   │   └── profile_scraper.py <- Phase 1: extract profile data
 │   ├── analysis/
-│   │   ├── profile_analyser.py    ← Phase 2 — Gemini profile analysis
-│   │   ├── common_ground_finder.py ← Phase 3 — common ground
-│   │   ├── strategy_builder.py    ← Phase 4 — outreach strategy
-│   │   └── style_analyser.py      ← Phase 0 — sender writing style
+│   │   ├── profile_analyser.py    <- Phase 2: LLM profile analysis
+│   │   ├── common_ground_finder.py <- Phase 3: common ground
+│   │   ├── strategy_builder.py    <- Phase 4: outreach strategy
+│   │   └── style_analyser.py      <- Phase 0: sender writing style
 │   ├── writer/
-│   │   └── message_writer.py  ← Phase 5 — message generation
+│   │   └── message_writer.py  <- Phase 5: message generation
 │   ├── quality/
-│   │   └── quality_checker.py ← Phase 6 — AI quality review + rewrite loop
-│   ├── models/                ← Pydantic models for each phase output
+│   │   └── quality_checker.py <- Phase 6: AI quality review + rewrite loop
+│   ├── models/                <- Pydantic models for each phase output
 │   ├── pipeline/
 │   │   └── connection_discovery.py
 │   └── config/
 │       └── settings.py
 │
-├── prompts/                   ← Modular Gemini prompt templates
+├── prompts/                   <- Modular LLM prompt templates
 ├── tests/
-│   ├── phase0/ … phase7/     ← ~165 unit tests, all passing
+│   ├── phase0/ ... phase7/   <- ~165 unit tests, all passing
 └── docs/
     ├── SYSTEM_ARCHITECTURE.md
     ├── ROADMAP.md
@@ -256,14 +256,14 @@ Each phase writes a JSON file to `data/profiles/`:
 
 | Phase | Description | Status |
 |---|---|---|
-| 0 | Customer Account Setup | ✅ Complete |
-| 1 | Browser Automation & Scraping | ✅ Complete |
-| 2 | Profile Understanding | ✅ Complete |
-| 3 | Common Ground Discovery | ✅ Complete |
-| 4 | Outreach Strategy | ✅ Complete |
-| 5 | Message Generation | ✅ Complete |
-| 6 | Quality Checker | ✅ Complete |
-| 7 | Browser Action (Send) | ✅ Complete |
+| 0 | Customer Account Setup | Complete |
+| 1 | Browser Automation & Scraping | Complete |
+| 2 | Profile Understanding | Complete |
+| 3 | Common Ground Discovery | Complete |
+| 4 | Outreach Strategy | Complete |
+| 5 | Message Generation | Complete |
+| 6 | Quality Checker | Complete |
+| 7 | Browser Action (Send) | Complete |
 
 ---
 
