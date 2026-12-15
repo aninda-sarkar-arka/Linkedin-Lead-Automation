@@ -28,31 +28,31 @@ Profile URL
                   ▼
 ┌─────────────────────────────────┐
 │  Phase 2 — Profile Analyser     │  AI reads the raw profile and produces
-│  (Gemini agent)                 │  25 structured fields about the person
+│  (LLM agent)                    │  25 structured fields about the person
 └─────────────────┬───────────────┘
                   │  AnalysedProfile JSON
                   ▼
 ┌─────────────────────────────────┐
 │  Phase 3 — Common Ground Finder │  AI compares sender + prospect profiles,
-│  (Gemini agent)                 │  ranks genuine points of connection
+│  (LLM agent)                    │  ranks genuine points of connection
 └─────────────────┬───────────────┘
                   │  CommonGround JSON
                   ▼
 ┌─────────────────────────────────┐
 │  Phase 4 — Strategy Builder     │  AI decides WHAT to mention and HOW —
-│  (Gemini agent)                 │  tone, hook, CTA, what to avoid
+│  (LLM agent)                    │  tone, hook, CTA, what to avoid
 └─────────────────┬───────────────┘
                   │  OutreachStrategy JSON
                   ▼
 ┌─────────────────────────────────┐
 │  Phase 5 — Message Writer       │  AI writes the message following the
-│  (Gemini agent)                 │  strategy; enforces 300-char hard limit
+│  (LLM agent)                    │  strategy; enforces 300-char hard limit
 └─────────────────┬───────────────┘
                   │  GeneratedMessage JSON
                   ▼
 ┌─────────────────────────────────┐
-│  Phase 6 — Quality Checker      │  Separate AI reviewer scores the message
-│  (Gemini judge agent)           │  on 6 dimensions; triggers rewrite loop
+│  Phase 6 — Quality Checker      │  Separate LLM reviewer scores the message
+│  (LLM judge agent)              │  on 6 dimensions; triggers rewrite loop
 │                                 │  if it fails (max 3 attempts)
 └─────────────────┬───────────────┘
                   │  QualityReport JSON  (must PASS to continue)
@@ -71,11 +71,23 @@ Profile URL
 | Layer | Technology |
 |---|---|
 | Browser automation | Python + Playwright + playwright-stealth |
-| AI agents | Google Gemini (`gemini-2.5-flash-lite`) |
+| AI agents | Any LLM API (see below) |
 | Data models | Pydantic v2 |
 | Configuration | pydantic-settings + python-dotenv |
 | Logging | loguru |
 | Testing | pytest + pytest-asyncio |
+
+---
+
+## LLM Configuration
+
+The five AI agents (Phases 2–6) are **LLM-agnostic by design**:
+
+- All prompts live in `/prompts/` as plain text templates — no provider-specific syntax
+- Each agent class accepts `api_key` and `model` as constructor parameters
+- The active model is set in `.env` via `GEMINI_MODEL` and read at runtime through `settings.py`
+
+The default configuration uses **Google Gemini** (`gemini-2.5-flash-lite`) because it has a generous free tier and no credit card required. To swap providers, update the client SDK import in each agent module and point the env vars at your chosen API — the prompts, Pydantic models, and pipeline logic stay unchanged.
 
 ---
 
