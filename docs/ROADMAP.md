@@ -1,44 +1,35 @@
 # Roadmap
 
-## Phase 1 — Browser Automation ← CURRENT
-**Goal:** Reliable browser session, LinkedIn login, profile navigation, data extraction, save to JSON.
+## Phase 0 — Customer Account Setup ✅
+Scrape and analyse the sender's own LinkedIn profile. Extract writing style, tone, and background — used to personalise outgoing messages.
 
-Tasks:
-- [x] Project scaffolding and documentation setup
-- [ ] Browser session management (launch, login, close)
-- [ ] Profile scraper (navigate, extract all visible sections)
-- [ ] Raw profile Pydantic model
-- [ ] Save extracted data as JSON
-- [ ] Unit tests for scraper
-- [ ] End-to-end integration test
-- [ ] Phase 1 verification checklist passed
+## Phase 1 — Browser Automation ✅
+Reliable browser session, LinkedIn login, profile navigation, data extraction, save to JSON.
 
-## Phase 2 — Profile Understanding
-**Goal:** Analyze extracted JSON → structured understanding of who the person is.
+## Phase 2 — Profile Understanding ✅
+Analyse extracted JSON → 25 structured fields describing who the person is: role, company, career progression, education, recent activity, and more.
 
-Fields: name, role, company, career progression, about, experience, education, certifications, mutual background, recent activity, recent posts. Output: enriched structured JSON.
+## Phase 3 — Common Ground Discovery ✅
+Identify and rank genuine points of connection between sender and prospect. Examples: shared employer, shared education, shared profession, career transition patterns, industry overlap.
 
-## Phase 3 — Common Ground Discovery
-**Goal:** Identify and rank genuine points of connection between Shabab and the target.
+## Phase 4 — Outreach Strategy ✅
+Decide WHAT to mention and HOW before writing a single word. Decisions: which common ground to lead with, tone, length, message type (connection request vs follow-up), how softly to introduce the business.
 
-Examples: shared employer, shared education, shared profession (CA), career transition patterns, industry overlap.
+## Phase 5 — Message Generation ✅
+Write personalised messages following the outreach strategy. Modular prompt templates. Hard 300-character enforcement for connection requests. Rewrite loop for over-limit messages.
 
-## Phase 4 — Outreach Strategy
-**Goal:** Decide WHAT to mention and HOW before writing a single word.
+## Phase 6 — Quality Checker ✅
+Separate AI reviewer scores each message on 6 dimensions before it is used: spam score, personalisation, tone, natural flow, grammar, no hard sell. Pass/fail with automatic rewrite loop (max 3 attempts).
 
-Decisions: which common ground to lead with, tone, length, message type (connection request vs follow-up), how prominently to mention property.
+## Phase 7 — Browser Action (Send) ✅
+Navigate to profile, open Connect → Add a note, fill the message, await human approval (or auto-send if QC passed), then send. Never sends blindly.
 
-## Phase 5 — Message Generation
-**Goal:** Write personalized messages following Prime Pursuit Properties SOP.
+---
 
-Modular prompt templates per message type and target industry.
+## Future Enhancements
 
-## Phase 6 — Quality Checker
-**Goal:** AI reviewer scores each message before it is used.
-
-Checks: spam score, personalization, length, grammar, tone, natural flow, common ground mention, soft intro, no hard sell. Pass/Fail with rewrite loop.
-
-## Phase 7 — Browser Action
-**Goal:** Paste message into LinkedIn, review, optionally await human approval, then send.
-
-Never sends blindly.
+- Follow-up message sequence (first reply, second reply, reconnect)
+- Multi-platform support (email outreach)
+- CRM integration (log sent messages, track replies)
+- Dashboard for campaign analytics
+- Prompt templates per industry (tech, finance, healthcare, government)

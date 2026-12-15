@@ -12,3 +12,10 @@ venv/
 data/session.json
 data/images/
 logs/
+
+# Internal planning docs — kept locally only
+PROJECT_SPEC.md
+docs/ACTIVITY_LOG.md
+docs/DECISIONS.md
+docs/NEXT_STEPS.md
+docs/KNOWN_ISSUES.md
