@@ -50,7 +50,7 @@ Status: Phase 2 — GREEN ✅ COMPLETE (Gemini free tier)
 
 **Phase 3 implemented — common ground discovery.**
 
-- New: `src/analysis/shabab_profile.py` — Shabab's background as structured constant
+- New: `src/analysis/shabab_profile.py` — sender's background as structured constant
 - New: `src/models/common_ground.py` — `TalkingPoint` + `CommonGroundReport` Pydantic models
 - New: `prompts/common_ground_prompt.py` — system + user prompt (strict no-fabrication rules)
 - New: `src/analysis/common_ground_finder.py` — `CommonGroundFinder` with retry logic
@@ -66,7 +66,7 @@ Status: Phase 3 — GREEN ✅ COMPLETE
 **Phase 4 implemented — outreach strategy builder.**
 
 - New: `src/models/outreach_strategy.py` — `OutreachStrategy` Pydantic model (message_type, tone, opening_move, primary_hook, secondary_hook, personalisation_element, mention_property, call_to_action, guardrails, rationale)
-- New: `prompts/strategy_prompt.py` — system + user prompt with full Prime Pursuit outreach principles
+- New: `prompts/strategy_prompt.py` — system + user prompt with full outreach principles
 - New: `src/analysis/strategy_builder.py` — `StrategyBuilder` class (Gemini, retry logic, fallback)
 - New: `tests/phase4/test_strategy_builder.py` — 22 unit tests + 1 integration test
 - Updated: `main.py` — Phase 4 runs automatically after Phase 3 in all modes
@@ -90,3 +90,62 @@ Status: Phase 4 — GREEN ✅ COMPLETE
 Output: `data/profiles/{id}_message.json`
 
 Status: Phase 5 — GREEN ✅ COMPLETE
+
+## v0.7.0 — 2026-11-21
+
+**Phase 0 implemented — customer account setup and prospect discovery.**
+
+- New: `src/scraper/customer_scraper.py` — `CustomerScraper` scrapes sender's own LinkedIn profile
+- New: `src/analysis/style_analyser.py` — `StyleAnalyser` extracts sender's writing style, tone, and vocabulary via LLM
+- New: `src/models/customer_profile.py` — `CustomerProfile` Pydantic model
+- New: `prompts/writing_style_prompt.py` — writing style extraction prompt
+- New: `src/pipeline/connection_discovery.py` — `ConnectionDiscovery` scrapes "People You May Know", pre-filters by job keywords
+- Updated: `main.py` — `--customer` flag runs Phase 0 scrape; `--discover [--limit N]` runs discovery + full pipeline
+
+Run once: `python main.py --customer` to build sender profile used by Phases 3–5 for personalisation.
+
+**Phase 6 implemented — quality checker.**
+
+- New: `src/models/quality_report.py` — `QualityReport` Pydantic model (passed, overall_score, spam/personalisation/tone/natural_flow/grammar scores 1–10, boolean checks, issues, suggestions, rewrite_count)
+- New: `prompts/quality_prompt.py` — SYSTEM_PROMPT, USER_PROMPT_TEMPLATE, REWRITE_PROMPT_TEMPLATE
+- New: `src/quality/quality_checker.py` — `QualityChecker` class: LLM review → on fail triggers rewrite prompt + re-review (up to 3 total cycles)
+- New: `tests/phase6/test_quality_checker.py` — 26 unit tests + 1 integration test
+- Updated: `main.py` — Phase 6 runs automatically after Phase 5; pipeline halts if quality check fails all attempts
+
+Pass threshold: overall_score ≥ 7 AND no_hard_sell = true AND spam_score ≥ 6. Hard char limit enforced at Python level regardless of LLM output.
+
+27/27 Phase 6 tests pass. 146/146 total unit tests pass (no regressions). Live demo: Satya Nadella message scored 8/10, PASSED, 0 rewrites.
+
+Output: `data/profiles/{id}_quality.json`
+
+Status: Phase 0 — GREEN ✅ COMPLETE  
+Status: Phase 6 — GREEN ✅ COMPLETE
+
+## v0.8.0 — 2026-11-21
+
+**Phase 7 implemented — browser send action. Pipeline complete.**
+
+- New: `src/models/send_result.py` — `SendResult` Pydantic model (action: sent/skipped/cancelled/failed, reason, sent_at)
+- New: `src/browser/message_sender.py` — `MessageSender` class: navigates to profile, finds Connect button (direct + More-actions dropdown fallback), clicks Add a note, fills textarea, approval gate, clicks Send invitation
+- New: `tests/phase7/test_message_sender.py` — 20 unit tests + 1 integration test (live browser required)
+- Updated: `main.py` — Phase 7 runs automatically after Phase 6 passes; `--auto-send` flag skips terminal prompt
+
+Approval modes: `interactive` (human types Enter/s/n) | `auto` (sends if quality.passed, skips if failed). State detection: already-connected → skipped; pending invitation → skipped; not found → failed. Never sends blindly.
+
+20/20 Phase 7 unit tests pass. ~165 total unit tests across all phases (no regressions).
+
+Output: `data/profiles/{id}_send_result.json`
+
+Status: Phase 7 — GREEN ✅ COMPLETE  
+**All 7 phases complete. Full end-to-end pipeline operational.**
+
+## v1.0.0 — 2026-12-15
+
+**Public release — repository cleaned up and published.**
+
+- Rewrote README with full pipeline diagram, multi-agent architecture, usage docs, and quality gate table
+- Added `SYSTEM_ARCHITECTURE.md` covering full data flow, LLM integration pattern, and design decisions
+- Removed internal planning docs from git tracking (kept locally)
+- Added MIT LICENSE
+- Added `.gitattributes` for LF line ending normalisation
+- Initialised git repository and pushed to GitHub
